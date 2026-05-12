@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="theme-color" content="#020C16"/>
+<title>AquaTraite · Surveillance de l'Eau · Congo</title>
+<meta name="description" content="AquaTraite — Plateforme nationale de surveillance intelligente de la qualité de l'eau au Congo-Brazzaville. Analyses terrain, IoT, IA."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300;1,9..144,600&display=swap" rel="stylesheet"/>
+
+<style>
+:root {
+  --ink:      #020C16;
+  --ink2:     #0A1E2E;
+  --ink3:     #112840;
+  --water:    #00C8F0;
+  --water2:   #0090B8;
+  --foam:     #E8F8FF;
+  --green:    #00E87A;
+  --amber:    #F5A300;
+  --red:      #FF3A5C;
+  --text:     #E2F4FB;
+  --text2:    #7BBCD4;
+  --text3:    #3D7A95;
+  --white:    #FFFFFF;
+  --border:   rgba(0,200,240,.12);
+  --border2:  rgba(0,200,240,.28);
+  --glow:     rgba(0,200,240,.18);
+  --r:        12px;
+  --font:     'Syne', sans-serif;
+  --mono:     'DM Mono', monospace;
+  --serif:    'Fraunces', serif;
+  --trans:    .25s cubic-bezier(.4,0,.2,1);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  background:var(--ink);
+  color:var(--text);
+  font-family:var(--font);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--water2);border-radius:2px}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:.6;
+}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(20px,5vw,60px);
+  height:64px;
+  background:rgba(2,12,22,.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--font);font-weight:800;font-size:18px;
+  color:var(--white);letter-spacing:-.02em;text-decoration:none;
+}
+.nav-logo-mark{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--water),var(--water2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;color:var(--ink);
+}
+.nav-links{display:flex;align-items:center;gap:6px}
+.nav-link{
+  padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;
+  color:var(--text2);cursor:pointer;border:none;background:none;
+  font-family:var(--font);transition:var(--trans);
+}
+.nav-link:hover{color:var(--water);background:rgba(0,200,240,.08)}
+.nav-cta{
+  padding:7px 16px;border-radius:8px;
+  background:var(--water);color:var(--ink);
+  font-size:13px;font-weight:700;cursor:pointer;
+  border:none;font-family:var(--font);
+  transition:var(--trans);
+}
+.nav-cta:hover{background:var(--water2);transform:translateY(-1px)}
+.lang-toggle{
+  display:flex;align-items:center;gap:2px;
+  background:rgba(0,200,240,.08);border-radius:8px;padding:3px;
+  margin-left:8px;
+}
+.lang-btn{
+  padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;
+  cursor:pointer;border:none;background:none;color:var(--text3);
+  font-family:var(--mono);transition:var(--trans);
+}
+.lang-btn.active{background:var(--water);color:var(--ink)}
+
+@media(max-width:768px){
+  .nav-links .nav-link{display:none}
+  nav{padding:0 20px}
+}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;
+  padding:80px clamp(20px,5vw,60px) 60px;
+  position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,200,240,.12) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(0,232,122,.06) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 80% 60%, rgba(0,144,184,.08) 0%, transparent 60%);
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,200,240,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,200,240,.04) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 0%, black 20%, transparent 70%);
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;border-radius:100px;
+  background:rgba(0,200,240,.1);border:1px solid rgba(0,200,240,.25);
+  font-size:11px;font-weight:700;color:var(--water);
+  font-family:var(--mono);letter-spacing:.08em;
+  margin-bottom:28px;
+  animation:fadeUp .8s ease both;
+}
+.hero-badge-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 8px var(--green);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.hero-title{
+  font-family:var(--serif);font-size:clamp(42px,8vw,96px);
+  font-weight:300;line-height:1.05;letter-spacing:-.02em;
+  color:var(--white);
+  margin-bottom:12px;
+  animation:fadeUp .8s .1s ease both;
+}
+.hero-title em{
+  font-style:italic;color:var(--water);
+}
+.hero-sub{
+  font-size:clamp(14px,2vw,18px);color:var(--text2);
+  max-width:580px;margin:0 auto 16px;
+  font-weight:400;
+  animation:fadeUp .8s .2s ease both;
+}
+.hero-sub-en{
+  font-size:13px;color:var(--text3);
+  font-family:var(--mono);font-style:italic;
+  margin-bottom:36px;
+  animation:fadeUp .8s .25s ease both;
+}
+.hero-actions{
+  display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
+  animation:fadeUp .8s .35s ease both;
+}
+.btn-primary{
+  padding:13px 28px;border-radius:10px;
+  background:var(--water);color:var(--ink);
+  font-size:14px;font-weight:700;cursor:pointer;
+  border:none;font-family:var(--font);
+  transition:var(--trans);
+  box-shadow:0 0 32px rgba(0,200,240,.25);
+}
+.btn-primary:hover{background:var(--water2);transform:translateY(-2px);box-shadow:0 0 48px rgba(0,200,240,.35)}
+.btn-ghost{
+  padding:13px 28px;border-radius:10px;
+  background:rgba(0,200,240,.08);color:var(--water);
+  font-size:14px;font-weight:700;cursor:pointer;
+  border:1px solid rgba(0,200,240,.25);font-family:var(--font);
+  transition:var(--trans);
+}
+.btn-ghost:hover{background:rgba(0,200,240,.15);transform:translateY(-2px)}
+
+.hero-stats{
+  display:flex;gap:clamp(20px,4vw,48px);justify-content:center;
+  margin-top:56px;padding-top:40px;
+  border-top:1px solid var(--border);
+  animation:fadeUp .8s .5s ease both;
+  flex-wrap:wrap;
+}
+.hero-stat-val{
+  font-family:var(--mono);font-size:clamp(28px,4vw,40px);
+  font-weight:500;color:var(--water);
+  display:block;line-height:1;margin-bottom:4px;
+}
+.hero-stat-lbl{font-size:11px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTION BASE ── */
+section{padding:80px clamp(20px,5vw,60px);position:relative;z-index:1}
+.section-label{
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--water);
+  margin-bottom:12px;
+}
+.section-title{
+  font-family:var(--serif);font-size:clamp(32px,5vw,56px);
+  font-weight:300;line-height:1.1;color:var(--white);
+  margin-bottom:16px;
+}
+.section-title em{font-style:italic;color:var(--water)}
+.section-sub{font-size:16px;color:var(--text2);max-width:560px;line-height:1.7}
+
+/* ── PARAMÈTRES ── */
+#parametres{background:var(--ink)}
+.params-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:16px;margin-top:48px;
+}
+.param-card{
+  padding:22px;border-radius:var(--r);
+  background:var(--ink2);border:1px solid var(--border);
+  transition:var(--trans);position:relative;overflow:hidden;
+}
+.param-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.param-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.param-name{font-size:13px;font-weight:700;color:var(--white)}
+.param-symbol{font-family:var(--mono);font-size:11px;color:var(--water);background:rgba(0,200,240,.1);padding:2px 8px;border-radius:100px}
+.param-value{font-family:var(--mono);font-size:32px;font-weight:500;color:var(--water);line-height:1;margin-bottom:4px}
+.param-unit{font-size:11px;color:var(--text3);margin-bottom:10px}
+.param-bar-bg{height:4px;background:rgba(0,200,240,.1);border-radius:2px;overflow:hidden}
+.param-bar{height:100%;border-radius:2px;transition:width 1.2s ease}
+.param-status{font-size:10px;font-weight:700;letter-spacing:.06em;margin-top:8px;font-family:var(--mono)}
+.param-norm{font-size:10px;color:var(--text3);margin-top:4px;font-family:var(--mono)}
+.param-group-title{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text3);margin-top:32px;margin-bottom:12px;
+  padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+
+/* ── ÉCOSYSTÈME ── */
+#ecosysteme{background:var(--ink2)}
+.eco-layout{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:48px}
+@media(max-width:768px){.eco-layout{grid-template-columns:1fr}}
+.eco-species-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.eco-card{
+  padding:18px;border-radius:var(--r);
+  background:rgba(0,232,122,.05);border:1px solid rgba(0,232,122,.12);
+  transition:var(--trans);
+}
+.eco-card:hover{border-color:rgba(0,232,122,.28);transform:translateY(-2px)}
+.eco-card-icon{font-size:22px;margin-bottom:8px}
+.eco-card-name{font-size:13px;font-weight:700;color:var(--white);margin-bottom:4px}
+.eco-card-role{font-size:11px;color:var(--text2);margin-bottom:8px;line-height:1.4}
+.eco-card-status{
+  display:inline-block;font-size:10px;font-weight:700;
+  font-family:var(--mono);padding:2px 8px;border-radius:100px;
+}
+.eco-status-ok{background:rgba(0,232,122,.15);color:var(--green)}
+.eco-status-warn{background:rgba(245,163,0,.15);color:var(--amber)}
+.eco-status-crit{background:rgba(255,58,92,.15);color:var(--red)}
+.eco-impact{display:flex;flex-direction:column;gap:14px}
+.eco-impact-item{
+  padding:18px;border-radius:var(--r);
+  background:rgba(0,200,240,.04);border:1px solid var(--border);
+}
+.eco-impact-title{font-size:13px;font-weight:700;color:var(--white);margin-bottom:6px}
+.eco-impact-text{font-size:12px;color:var(--text2);line-height:1.6}
+.eco-alert{
+  margin-top:24px;padding:18px;border-radius:var(--r);
+  background:rgba(255,58,92,.06);border:1px solid rgba(255,58,92,.2);
+  font-size:13px;color:var(--text2);line-height:1.6;
+}
+.eco-alert strong{color:var(--red)}
+
+/* ── PARAM STATUS COLORS ── */
+.status-ok{color:var(--green)}
+.status-warn{color:var(--amber)}
+.status-crit{color:var(--red)}
+.bar-ok{background:linear-gradient(90deg,var(--green),#7ED040)}
+.bar-warn{background:linear-gradient(90deg,var(--amber),#F5D800)}
+.bar-crit{background:linear-gradient(90deg,var(--red),#FF6B35)}
+
+
+#probleme{background:var(--ink2)}
+.problems-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:20px;margin-top:48px;
+}
+.problem-card{
+  padding:28px;border-radius:var(--r);
+  background:rgba(255,58,92,.06);border:1px solid rgba(255,58,92,.15);
+  transition:var(--trans);
+}
+.problem-card:hover{border-color:rgba(255,58,92,.35);transform:translateY(-3px)}
+.problem-icon{font-size:28px;margin-bottom:14px}
+.problem-title{font-size:15px;font-weight:700;color:var(--white);margin-bottom:8px}
+.problem-text{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* ── SERVICES ── */
+#services{background:var(--ink)}
+.services-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:20px;margin-top:48px;
+}
+.service-card{
+  padding:32px;border-radius:var(--r);
+  background:var(--ink2);border:1px solid var(--border);
+  transition:var(--trans);position:relative;overflow:hidden;
+}
+.service-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--water),var(--green));
+  opacity:0;transition:var(--trans);
+}
+.service-card:hover{border-color:var(--border2);transform:translateY(-4px)}
+.service-card:hover::before{opacity:1}
+.service-price{
+  font-family:var(--mono);font-size:28px;font-weight:500;
+  color:var(--water);margin-bottom:4px;
+}
+.service-unit{font-size:12px;color:var(--text3);margin-bottom:16px;font-family:var(--mono)}
+.service-name{font-size:17px;font-weight:700;color:var(--white);margin-bottom:8px}
+.service-desc{font-size:13px;color:var(--text2);margin-bottom:18px;line-height:1.6}
+.service-features{list-style:none;display:flex;flex-direction:column;gap:6px}
+.service-features li{
+  font-size:12px;color:var(--text2);
+  padding-left:16px;position:relative;
+}
+.service-features li::before{
+  content:'·';position:absolute;left:0;color:var(--water);font-weight:700;
+}
+.service-badge{
+  display:inline-block;padding:3px 10px;border-radius:100px;
+  font-size:10px;font-weight:700;font-family:var(--mono);
+  background:rgba(0,232,122,.15);color:var(--green);
+  border:1px solid rgba(0,232,122,.25);
+  margin-bottom:16px;
+}
+
+/* ── PLATEFORME ── */
+#plateforme{background:var(--ink2)}
+.platform-frame{
+  margin-top:48px;border-radius:16px;overflow:hidden;
+  border:1px solid var(--border2);
+  box-shadow:0 0 80px rgba(0,200,240,.1),0 32px 64px rgba(0,0,0,.6);
+}
+.platform-bar{
+  background:var(--ink3);padding:12px 20px;
+  display:flex;align-items:center;gap:8px;
+  border-bottom:1px solid var(--border);
+}
+.platform-dot{width:10px;height:10px;border-radius:50%}
+.platform-url{
+  flex:1;background:rgba(0,200,240,.05);border:1px solid var(--border);
+  border-radius:6px;padding:5px 12px;
+  font-family:var(--mono);font-size:11px;color:var(--text3);
+  margin:0 12px;
+}
+.platform-iframe{
+  width:100%;height:600px;border:none;
+  background:var(--ink);
+}
+@media(max-width:768px){.platform-iframe{height:420px}}
+
+/* ── ISHG ── */
+#ishg{background:var(--ink)}
+.ishg-layout{
+  display:grid;grid-template-columns:1fr 1fr;gap:48px;
+  align-items:center;margin-top:48px;
+}
+@media(max-width:768px){.ishg-layout{grid-template-columns:1fr}}
+.ishg-visual{
+  display:flex;align-items:center;justify-content:center;
+}
+.ishg-dial{
+  width:260px;height:260px;border-radius:50%;
+  background:conic-gradient(
+    #FF3A5C 0% 20%,
+    #F5A300 20% 40%,
+    #F5D800 40% 60%,
+    #7ED040 60% 80%,
+    #00E87A 80% 100%
+  );
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  box-shadow:0 0 60px rgba(0,200,240,.2);
+}
+.ishg-dial-inner{
+  width:180px;height:180px;border-radius:50%;
+  background:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.ishg-score{font-family:var(--mono);font-size:52px;font-weight:500;color:var(--green);line-height:1}
+.ishg-label{font-size:11px;color:var(--text3);letter-spacing:.08em;margin-top:4px}
+.ishg-legend{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.ishg-row{display:flex;align-items:center;gap:10px}
+.ishg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ishg-row-text{font-size:13px;color:var(--text2)}
+.ishg-row-score{font-family:var(--mono);font-size:11px;color:var(--text3);margin-left:auto}
+
+/* ── CONTACT ── */
+#contact{background:var(--ink2)}
+.contact-layout{
+  display:grid;grid-template-columns:1fr 1fr;gap:48px;
+  margin-top:48px;
+}
+@media(max-width:768px){.contact-layout{grid-template-columns:1fr}}
+.contact-info{display:flex;flex-direction:column;gap:20px}
+.contact-item{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:20px;border-radius:var(--r);
+  background:rgba(0,200,240,.04);border:1px solid var(--border);
+}
+.contact-item-icon{font-size:20px;flex-shrink:0;margin-top:2px}
+.contact-item-label{font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:4px;letter-spacing:.06em}
+.contact-item-val{font-size:15px;font-weight:600;color:var(--white)}
+.contact-form{display:flex;flex-direction:column;gap:14px}
+.form-input,.form-textarea{
+  width:100%;padding:13px 16px;border-radius:10px;
+  background:rgba(0,200,240,.05);border:1px solid var(--border);
+  color:var(--text);font-family:var(--font);font-size:14px;
+  outline:none;transition:var(--trans);resize:none;
+}
+.form-input:focus,.form-textarea:focus{border-color:var(--water);background:rgba(0,200,240,.08)}
+.form-textarea{height:120px}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--text3)}
+.form-submit{
+  padding:13px 24px;border-radius:10px;
+  background:var(--water);color:var(--ink);
+  font-size:14px;font-weight:700;cursor:pointer;
+  border:none;font-family:var(--font);
+  transition:var(--trans);
+}
+.form-submit:hover{background:var(--water2);transform:translateY(-1px)}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--ink);border-top:1px solid var(--border);
+  padding:40px clamp(20px,5vw,60px);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:20px;
+}
+.footer-logo{font-weight:800;font-size:16px;color:var(--water)}
+.footer-copy{font-size:12px;color:var(--text3);font-family:var(--mono)}
+.footer-links{display:flex;gap:20px}
+.footer-link{font-size:12px;color:var(--text3);cursor:pointer;transition:var(--trans)}
+.footer-link:hover{color:var(--water)}
+
+/* ── WHATSAPP FLOAT ── */
+.wa-btn{
+  position:fixed;bottom:24px;right:24px;z-index:200;
+  width:54px;height:54px;border-radius:50%;
+  background:#25D366;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 24px rgba(37,211,102,.4);
+  cursor:pointer;transition:var(--trans);
+  text-decoration:none;font-size:24px;
+}
+.wa-btn:hover{transform:scale(1.1);box-shadow:0 8px 32px rgba(37,211,102,.5)}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:88px;right:24px;z-index:300;
+  padding:12px 20px;border-radius:10px;
+  background:var(--ink2);border:1px solid var(--border2);
+  font-size:13px;color:var(--text);font-family:var(--mono);
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  opacity:0;transform:translateY(10px);
+  transition:var(--trans);pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ── ACTIVE SECTION HIGHLIGHT ── */
+.nav-link.active{color:var(--water)}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#hero">
+    <div class="nav-logo-mark">AQ</div>
+    AquaTraite
+  </a>
+  <div class="nav-links">
+    <button class="nav-link" onclick="scrollTo('parametres')" data-fr="Paramètres" data-en="Parameters">Paramètres</button>
+    <button class="nav-link" onclick="scrollTo('ecosysteme')" data-fr="Écosystème" data-en="Ecosystem">Écosystème</button>
+    <button class="nav-link" onclick="scrollTo('probleme')" data-fr="Problème" data-en="Problem">Problème</button>
+    <button class="nav-link" onclick="scrollTo('services')" data-fr="Services" data-en="Services">Services</button>
+    <button class="nav-link" onclick="scrollTo('plateforme')" data-fr="Plateforme" data-en="Platform">Plateforme</button>
+    <button class="nav-link" onclick="scrollTo('ishg')" data-fr="ISHG" data-en="ISHG">ISHG</button>
+    <button class="nav-link" onclick="scrollTo('contact')" data-fr="Contact" data-en="Contact">Contact</button>
+    <button class="nav-cta" onclick="scrollTo('contact')" data-fr="Demander une analyse" data-en="Request analysis">Demander une analyse</button>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('fr')">FR</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    <span data-fr="Plateforme active · Brazzaville, Congo" data-en="Platform active · Brazzaville, Congo">Plateforme active · Brazzaville, Congo</span>
+  </div>
+  <h1 class="hero-title">
+    <span data-fr="L'eau que vous buvez<br>est-elle <em>vraiment</em> sûre ?" data-en="Is the water you drink<br><em>truly</em> safe?">L'eau que vous buvez<br>est-elle <em>vraiment</em> sûre ?</span>
+  </h1>
+  <p class="hero-sub" data-fr="AquaTraite surveille, analyse et diagnostique la qualité de l'eau au Congo-Brazzaville — terrain, IoT et Intelligence Artificielle." data-en="AquaTraite monitors, analyses and diagnoses water quality in Congo-Brazzaville — field, IoT and Artificial Intelligence.">
+    AquaTraite surveille, analyse et diagnostique la qualité de l'eau au Congo-Brazzaville — terrain, IoT et Intelligence Artificielle.
+  </p>
+  <p class="hero-sub-en" data-fr="Analyse · Inspection · Entretien · Désinfection" data-en="Analysis · Inspection · Maintenance · Disinfection">Analyse · Inspection · Entretien · Désinfection</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="scrollTo('services')" data-fr="Nos formules d'analyse" data-en="Our analysis packages">Nos formules d'analyse</button>
+    <button class="btn-ghost" onclick="scrollTo('plateforme')" data-fr="Voir la plateforme IA" data-en="View AI platform">Voir la plateforme IA</button>
+  </div>
+  <div class="hero-stats">
+    <div>
+      <span class="hero-stat-val">10+</span>
+      <span class="hero-stat-lbl" data-fr="Ans d'expérience" data-en="Years experience">Ans d'expérience</span>
+    </div>
+    <div>
+      <span class="hero-stat-val">9</span>
+      <span class="hero-stat-lbl" data-fr="Algorithmes IA" data-en="AI algorithms">Algorithmes IA</span>
+    </div>
+    <div>
+      <span class="hero-stat-val">6</span>
+      <span class="hero-stat-lbl" data-fr="Stations nationales" data-en="National stations">Stations nationales</span>
+    </div>
+    <div>
+      <span class="hero-stat-val">OMS</span>
+      <span class="hero-stat-lbl" data-fr="Normes respectées" data-en="Standards compliant">Normes respectées</span>
+    </div>
+  </div>
+</section>
+
+<!-- PARAMÈTRES PHYSICOCHIMIQUES -->
+<section id="parametres">
+  <div class="section-label" data-fr="Surveillance continue" data-en="Continuous monitoring">Surveillance continue</div>
+  <h2 class="section-title" data-fr="Paramètres <em>physicochimiques</em><br>suivis en temps réel" data-en="<em>Physicochemical</em> parameters<br>monitored in real time">Paramètres <em>physicochimiques</em><br>suivis en temps réel</h2>
+  <p class="section-sub" data-fr="13 paramètres clés analysés selon les normes OMS. Chaque source d'eau reçoit un diagnostic complet automatique." data-en="13 key parameters analysed according to WHO standards. Each water source receives a full automatic diagnosis.">13 paramètres clés analysés selon les normes OMS. Chaque source d'eau reçoit un diagnostic complet automatique.</p>
+
+  <div class="param-group-title" data-fr="Groupe 1 — Paramètres de base" data-en="Group 1 — Basic parameters">Groupe 1 — Paramètres de base</div>
+  <div class="params-grid" id="paramsGrid1"></div>
+
+  <div class="param-group-title" data-fr="Groupe 2 — Désinfection & contamination" data-en="Group 2 — Disinfection & contamination">Groupe 2 — Désinfection & contamination</div>
+  <div class="params-grid" id="paramsGrid2"></div>
+
+  <div class="param-group-title" data-fr="Groupe 3 — Oxygénation & matières organiques" data-en="Group 3 — Oxygenation & organic matter">Groupe 3 — Oxygénation & matières organiques</div>
+  <div class="params-grid" id="paramsGrid3"></div>
+</section>
+
+<!-- ÉCOSYSTÈME AQUATIQUE -->
+<section id="ecosysteme">
+  <div class="section-label" data-fr="Impact environnemental" data-en="Environmental impact">Impact environnemental</div>
+  <h2 class="section-title" data-fr="Suivi des <em>écosystèmes</em><br>aquatiques du Congo" data-en="Monitoring <em>aquatic</em><br>ecosystems of Congo">Suivi des <em>écosystèmes</em><br>aquatiques du Congo</h2>
+  <p class="section-sub" data-fr="La qualité de l'eau ne concerne pas seulement les humains. La disparition des espèces aquatiques est le premier signal d'alarme d'une eau dégradée." data-en="Water quality doesn't only concern humans. The disappearance of aquatic species is the first warning signal of degraded water.">
+    La qualité de l'eau ne concerne pas seulement les humains. La disparition des espèces aquatiques est le premier signal d'alarme d'une eau dégradée.
+  </p>
+  <div class="eco-layout">
+    <div>
+      <p style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:16px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase" data-fr="Espèces indicatrices — Bassin du Congo" data-en="Indicator species — Congo Basin">Espèces indicatrices — Bassin du Congo</p>
+      <div class="eco-species-grid">
+        <div class="eco-card">
+          <div class="eco-card-icon">🐟</div>
+          <div class="eco-card-name">Tilapia du Nil</div>
+          <div class="eco-card-role" data-fr="Indicateur de pollution organique. Disparaît quand DO &lt; 3 mg/L." data-en="Organic pollution indicator. Disappears when DO &lt; 3 mg/L.">Indicateur de pollution organique. Disparaît quand DO &lt; 3 mg/L.</div>
+          <span class="eco-card-status eco-status-warn" data-fr="⚠ Stress observé" data-en="⚠ Stress observed">⚠ Stress observé</span>
+        </div>
+        <div class="eco-card">
+          <div class="eco-card-icon">🦐</div>
+          <div class="eco-card-name">Crevettes d'eau douce</div>
+          <div class="eco-card-role" data-fr="Très sensibles aux nitrates &gt; 25 mg/L et aux métaux lourds." data-en="Very sensitive to nitrates &gt; 25 mg/L and heavy metals.">Très sensibles aux nitrates &gt; 25 mg/L et aux métaux lourds.</div>
+          <span class="eco-card-status eco-status-crit" data-fr="✗ Population réduite" data-en="✗ Reduced population">✗ Population réduite</span>
+        </div>
+        <div class="eco-card">
+          <div class="eco-card-icon">🦋</div>
+          <div class="eco-card-name">Larves d'éphémères</div>
+          <div class="eco-card-role" data-fr="Bio-indicateur précis. Absents si turbidité &gt; 5 NTU prolongée." data-en="Precise bio-indicator. Absent if turbidity &gt; 5 NTU prolonged.">Bio-indicateur précis. Absents si turbidité &gt; 5 NTU prolongée.</div>
+          <span class="eco-card-status eco-status-crit" data-fr="✗ Disparition locale" data-en="✗ Local disappearance">✗ Disparition locale</span>
+        </div>
+        <div class="eco-card">
+          <div class="eco-card-icon">🐸</div>
+          <div class="eco-card-name">Grenouilles & amphibiens</div>
+          <div class="eco-card-role" data-fr="Peau perméable — absorbent les contaminants. Sentinelles naturelles." data-en="Permeable skin — absorb contaminants. Natural sentinels.">Peau perméable — absorbent les contaminants. Sentinelles naturelles.</div>
+          <span class="eco-card-status eco-status-warn" data-fr="⚠ Sous surveillance" data-en="⚠ Under monitoring">⚠ Sous surveillance</span>
+        </div>
+        <div class="eco-card">
+          <div class="eco-card-icon">🐊</div>
+          <div class="eco-card-name">Crocodiles du Nil</div>
+          <div class="eco-card-role" data-fr="Prédateur apex. Leur présence indique un écosystème encore fonctionnel." data-en="Apex predator. Their presence indicates a still-functional ecosystem.">Prédateur apex. Leur présence indique un écosystème encore fonctionnel.</div>
+          <span class="eco-card-status eco-status-ok" data-fr="✓ Présence confirmée" data-en="✓ Confirmed presence">✓ Présence confirmée</span>
+        </div>
+        <div class="eco-card">
+          <div class="eco-card-icon">🪲</div>
+          <div class="eco-card-name">Macroinvertébrés</div>
+          <div class="eco-card-role" data-fr="Score IBG (Indice Biologique Global). Standard OMS d'évaluation écologique." data-en="IBG score (Global Biological Index). WHO standard for ecological assessment.">Score IBG. Standard OMS d'évaluation écologique.</div>
+          <span class="eco-card-status eco-status-warn" data-fr="⚠ IBG dégradé" data-en="⚠ Degraded IBG">⚠ IBG dégradé</span>
+        </div>
+      </div>
+    </div>
+    <div class="eco-impact">
+      <p style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:4px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase" data-fr="Impact écologique — Bassin du Congo" data-en="Ecological impact — Congo Basin">Impact écologique — Bassin du Congo</p>
+      <div class="eco-impact-item">
+        <div class="eco-impact-title">🌊 <span data-fr="Acidification du fleuve Congo" data-en="Acidification of the Congo River">Acidification du fleuve Congo</span></div>
+        <p class="eco-impact-text" data-fr="Des relevés pH de 4–5 ont été mesurés sur la rivière Djiri à Brazzaville. En dessous de pH 6, la majorité des espèces aquatiques ne peuvent plus se reproduire." data-en="pH readings of 4–5 have been measured on the Djiri river in Brazzaville. Below pH 6, most aquatic species can no longer reproduce.">Des relevés pH de 4–5 ont été mesurés sur la rivière Djiri à Brazzaville. En dessous de pH 6, la majorité des espèces aquatiques ne peuvent plus se reproduire.</p>
+      </div>
+      <div class="eco-impact-item">
+        <div class="eco-impact-title">💧 <span data-fr="Eutrophisation des zones stagnantes" data-en="Eutrophication of stagnant zones">Eutrophisation des zones stagnantes</span></div>
+        <p class="eco-impact-text" data-fr="Nitrates et phosphates excessifs provoquent la prolifération d'algues, la désoxygénation de l'eau et la mort des poissons par asphyxie." data-en="Excessive nitrates and phosphates cause algae proliferation, water deoxygenation and death of fish by asphyxiation.">Nitrates et phosphates excessifs provoquent la prolifération d'algues, la désoxygénation de l'eau et la mort des poissons par asphyxie.</p>
+      </div>
+      <div class="eco-impact-item">
+        <div class="eco-impact-title">🏭 <span data-fr="Pollution industrielle & minière" data-en="Industrial & mining pollution">Pollution industrielle & minière</span></div>
+        <p class="eco-impact-text" data-fr="Les activités extractives dans le Bassin du Congo rejettent des métaux lourds. La conductivité élevée (> 1000 µS/cm) révèle une minéralisation pathologique." data-en="Extractive activities in the Congo Basin release heavy metals. High conductivity (> 1000 µS/cm) reveals pathological mineralisation.">Les activités extractives dans le Bassin du Congo rejettent des métaux lourds. La conductivité élevée (&gt; 1000 µS/cm) révèle une minéralisation pathologique.</p>
+      </div>
+      <div class="eco-alert">
+        <strong data-fr="Signal d'alarme AquaTraite :" data-en="AquaTraite warning signal:">Signal d'alarme AquaTraite :</strong>
+        <span data-fr=" la disparition des espèces aquatiques précède de 6 à 18 mois les crises sanitaires humaines. Surveiller l'écosystème, c'est protéger les populations." data-en=" the disappearance of aquatic species precedes human health crises by 6 to 18 months. Monitoring the ecosystem means protecting populations."> la disparition des espèces aquatiques précède de 6 à 18 mois les crises sanitaires humaines. Surveiller l'écosystème, c'est protéger les populations.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLÈME -->
+<section id="probleme">
+  <div class="section-label" data-fr="Le contexte" data-en="Context">Le contexte</div>
+  <h2 class="section-title" data-fr="L'eau au Congo :<br><em>une urgence silencieuse</em>" data-en="Water in Congo:<br><em>a silent emergency</em>">L'eau au Congo :<br><em>une urgence silencieuse</em></h2>
+  <p class="section-sub" data-fr="Plus de 60% de la population rurale consomme de l'eau non contrôlée. Personne ne mesure ça en temps réel." data-en="More than 60% of the rural population consumes uncontrolled water. Nobody measures this in real time.">
+    Plus de 60% de la population rurale consomme de l'eau non contrôlée. Personne ne mesure ça en temps réel.
+  </p>
+  <div class="problems-grid">
+    <div class="problem-card">
+      <div class="problem-icon">🔬</div>
+      <div class="problem-title" data-fr="Forages non contrôlés" data-en="Uncontrolled boreholes">Forages non contrôlés</div>
+      <p class="problem-text" data-fr="pH anormal, minéralisation excessive, contamination par les sols. Des milliers de forages à Brazzaville sans aucun suivi." data-en="Abnormal pH, excessive mineralisation, soil contamination. Thousands of boreholes in Brazzaville with no monitoring.">pH anormal, minéralisation excessive, contamination par les sols. Des milliers de forages à Brazzaville sans aucun suivi.</p>
+    </div>
+    <div class="problem-card">
+      <div class="problem-icon">🦟</div>
+      <div class="problem-title" data-fr="Bâches & citernes contaminées" data-en="Contaminated tanks & cisterns">Bâches & citernes contaminées</div>
+      <p class="problem-text" data-fr="Toits en zinc, stagnation, prolifération d'algues et de moustiques. L'eau stockée devient dangereuse en 24–48h." data-en="Zinc roofs, stagnation, algae and mosquito proliferation. Stored water becomes dangerous within 24–48 hours.">Toits en zinc, stagnation, prolifération d'algues et de moustiques. L'eau stockée devient dangereuse en 24–48h.</p>
+    </div>
+    <div class="problem-card">
+      <div class="problem-icon">⚗️</div>
+      <div class="problem-title" data-fr="Chlore résiduel perdu" data-en="Lost residual chlorine">Chlore résiduel perdu</div>
+      <p class="problem-text" data-fr="L'eau SNDE perd son chlore de désinfection en moins de 48 heures après stockage. Risque bactériologique élevé." data-en="SNDE water loses its disinfection chlorine in less than 48 hours after storage. High bacteriological risk.">L'eau SNDE perd son chlore de désinfection en moins de 48 heures après stockage. Risque bactériologique élevé.</p>
+    </div>
+    <div class="problem-card">
+      <div class="problem-icon">📡</div>
+      <div class="problem-title" data-fr="Aucune surveillance temps réel" data-en="No real-time monitoring">Aucune surveillance temps réel</div>
+      <p class="problem-text" data-fr="Pas de système national de monitoring continu. Les données sont fragmentées, tardives, inexploitables pour les décisions." data-en="No national continuous monitoring system. Data is fragmented, delayed, unusable for decisions.">Pas de système national de monitoring continu. Les données sont fragmentées, tardives, inexploitables pour les décisions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-label" data-fr="Nos formules" data-en="Our packages">Nos formules</div>
+  <h2 class="section-title" data-fr="Intervention à <em>domicile</em><br>& institutionnelle" data-en="Home & <em>institutional</em><br>intervention">Intervention à <em>domicile</em><br>& institutionnelle</h2>
+  <p class="section-sub" data-fr="Forages, bâches, citernes, tanks, eau SNDE stockée. Nous venons chez vous avec notre matériel d'analyse." data-en="Boreholes, tanks, cisterns, stored SNDE water. We come to you with our analysis equipment.">
+    Forages, bâches, citernes, tanks, eau SNDE stockée. Nous venons chez vous avec notre matériel d'analyse.
+  </p>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-price">7 500</div>
+      <div class="service-unit">FCFA</div>
+      <div class="service-name" data-fr="Analyse de Base" data-en="Basic Analysis">Analyse de Base</div>
+      <p class="service-desc" data-fr="3 paramètres physicochimiques + rapport écrit remis immédiatement." data-en="3 physicochemical parameters + written report delivered immediately.">3 paramètres physicochimiques + rapport écrit remis immédiatement.</p>
+      <ul class="service-features">
+        <li data-fr="pH · Turbidité · Conductivité" data-en="pH · Turbidity · Conductivity">pH · Turbidité · Conductivité</li>
+        <li data-fr="Rapport écrit OMS" data-en="WHO written report">Rapport écrit OMS</li>
+        <li data-fr="Résultats immédiats" data-en="Immediate results">Résultats immédiats</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="service-price">15 000</div>
+      <div class="service-unit">FCFA</div>
+      <div class="service-name" data-fr="Analyse + Inspection" data-en="Analysis + Inspection">Analyse + Inspection</div>
+      <p class="service-desc" data-fr="État visuel complet bâche/tank/forage + analyse physicochimique + rapport détaillé." data-en="Complete visual inspection of tank/borehole + physicochemical analysis + detailed report.">État visuel complet bâche/tank/forage + analyse physicochimique + rapport détaillé.</p>
+      <ul class="service-features">
+        <li data-fr="Tous paramètres de base" data-en="All basic parameters">Tous paramètres de base</li>
+        <li data-fr="Inspection visuelle complète" data-en="Complete visual inspection">Inspection visuelle complète</li>
+        <li data-fr="Recommandations écrites" data-en="Written recommendations">Recommandations écrites</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="service-badge" data-fr="⭐ Le plus demandé" data-en="⭐ Most popular">⭐ Le plus demandé</div>
+      <div class="service-price">35 000</div>
+      <div class="service-unit">FCFA</div>
+      <div class="service-name" data-fr="Pack Complet" data-en="Complete Pack">Pack Complet</div>
+      <p class="service-desc" data-fr="Analyse + Inspection + Désinfection chlorée dosée selon volume. La solution complète." data-en="Analysis + Inspection + Chlorine disinfection dosed by volume. The complete solution.">Analyse + Inspection + Désinfection chlorée dosée selon volume. La solution complète.</p>
+      <ul class="service-features">
+        <li data-fr="Analyse physicochimique complète" data-en="Full physicochemical analysis">Analyse physicochimique complète</li>
+        <li data-fr="Nettoyage physique parois & fond" data-en="Physical cleaning of walls & floor">Nettoyage physique parois & fond</li>
+        <li data-fr="Désinfection au chlore dosée" data-en="Dosed chlorine disinfection">Désinfection au chlore dosée</li>
+        <li data-fr="Rapport technique + recommandations" data-en="Technical report + recommendations">Rapport technique + recommandations</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="service-price">60 000</div>
+      <div class="service-unit">FCFA / an</div>
+      <div class="service-name" data-fr="Contrat Annuel" data-en="Annual Contract">Contrat Annuel</div>
+      <p class="service-desc" data-fr="2 interventions complètes par an + suivi continu. Idéal pour hôtels, cliniques, ONG, missions diplomatiques." data-en="2 complete interventions per year + continuous monitoring. Ideal for hotels, clinics, NGOs, diplomatic missions.">2 interventions complètes par an + suivi continu. Idéal pour hôtels, cliniques, ONG, missions diplomatiques.</p>
+      <ul class="service-features">
+        <li data-fr="2 × Pack Complet / an" data-en="2 × Complete Pack / year">2 × Pack Complet / an</li>
+        <li data-fr="Suivi et alertes continus" data-en="Continuous monitoring & alerts">Suivi et alertes continus</li>
+        <li data-fr="Rapport annuel institutionnel" data-en="Annual institutional report">Rapport annuel institutionnel</li>
+        <li data-fr="Priorité d'intervention" data-en="Priority intervention">Priorité d'intervention</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PLATEFORME -->
+<section id="plateforme">
+  <div class="section-label" data-fr="Technologie" data-en="Technology">Technologie</div>
+  <h2 class="section-title" data-fr="La plateforme <em>AquaTraite</em><br>en temps réel" data-en="The <em>AquaTraite</em> platform<br>in real time">La plateforme <em>AquaTraite</em><br>en temps réel</h2>
+  <p class="section-sub" data-fr="6 stations nationales. 9 algorithmes IA. Alertes automatiques conformes aux normes OMS. Données actualisées en continu." data-en="6 national stations. 9 AI algorithms. Automatic alerts compliant with WHO standards. Continuously updated data.">
+    6 stations nationales. 9 algorithmes IA. Alertes automatiques conformes aux normes OMS. Données actualisées en continu.
+  </p>
+  <div class="platform-frame">
+    <div class="platform-bar">
+      <div class="platform-dot" style="background:#FF5F56"></div>
+      <div class="platform-dot" style="background:#FFBD2E"></div>
+      <div class="platform-dot" style="background:#27C93F"></div>
+      <div class="platform-url">aquatraite.cg/plateforme</div>
+      <span style="font-size:11px;color:var(--text3);font-family:var(--mono)">🔒 HTTPS</span>
+    </div>
+    <iframe
+      class="platform-iframe"
+      src="aquatraite-v6-fixed.html"
+      title="Plateforme AquaTraite v6"
+      loading="lazy"
+      sandbox="allow-scripts allow-same-origin allow-popups allow-downloads"
+    ></iframe>
+  </div>
+</section>
+
+<!-- ISHG -->
+<section id="ishg">
+  <div class="section-label" data-fr="Innovation" data-en="Innovation">Innovation</div>
+  <h2 class="section-title" data-fr="L'<em>ISHG</em> — notre indice<br>propriétaire" data-en="The <em>ISHG</em> — our<br>proprietary index">L'<em>ISHG</em> — notre indice<br>propriétaire</h2>
+  <div class="ishg-layout">
+    <div>
+      <p class="section-sub" data-fr="L'Indice de Stress Hydrique Global est le premier indice de ce type conçu spécifiquement pour le Bassin du Congo. Il permet de dire en temps réel si une source d'eau est dangereuse, et pour quelle population." data-en="The Global Water Stress Index is the first index of its kind designed specifically for the Congo Basin. It tells in real time whether a water source is dangerous, and for which population.">
+        L'Indice de Stress Hydrique Global est le premier indice de ce type conçu spécifiquement pour le Bassin du Congo. Il permet de dire en temps réel si une source d'eau est dangereuse, et pour quelle population.
+      </p>
+      <div class="ishg-legend" style="margin-top:28px">
+        <div class="ishg-row"><div class="ishg-dot" style="background:#00E87A"></div><span class="ishg-row-text" data-fr="Eau saine — consommable" data-en="Safe water — drinkable">Eau saine — consommable</span><span class="ishg-row-score">80–100</span></div>
+        <div class="ishg-row"><div class="ishg-dot" style="background:#7ED040"></div><span class="ishg-row-text" data-fr="Eau acceptable — vigilance" data-en="Acceptable water — caution">Eau acceptable — vigilance</span><span class="ishg-row-score">60–79</span></div>
+        <div class="ishg-row"><div class="ishg-dot" style="background:#F5D800"></div><span class="ishg-row-text" data-fr="Eau dégradée — traitement conseillé" data-en="Degraded water — treatment advised">Eau dégradée — traitement conseillé</span><span class="ishg-row-score">40–59</span></div>
+        <div class="ishg-row"><div class="ishg-dot" style="background:#F5A300"></div><span class="ishg-row-text" data-fr="Eau à risque — traitement obligatoire" data-en="At-risk water — treatment required">Eau à risque — traitement obligatoire</span><span class="ishg-row-score">20–39</span></div>
+        <div class="ishg-row"><div class="ishg-dot" style="background:#FF3A5C"></div><span class="ishg-row-text" data-fr="Eau dangereuse — interdite" data-en="Dangerous water — prohibited">Eau dangereuse — interdite</span><span class="ishg-row-score">0–19</span></div>
+      </div>
+      <p style="font-size:13px;color:var(--text3);margin-top:24px;font-family:var(--mono)" data-fr="9 algorithmes intégrés : Kalman · Z-Score · Isolation Forest · Random Forest · LSTM · IDW · WQI · TSI · ISHG" data-en="9 integrated algorithms: Kalman · Z-Score · Isolation Forest · Random Forest · LSTM · IDW · WQI · TSI · ISHG">
+        9 algorithmes : Kalman · Z-Score · Isolation Forest · Random Forest · LSTM · IDW · WQI · TSI · ISHG
+      </p>
+    </div>
+    <div class="ishg-visual">
+      <div>
+        <div class="ishg-dial">
+          <div class="ishg-dial-inner">
+            <span class="ishg-score" id="ishgScore">72</span>
+            <span class="ishg-label">ISHG Score</span>
+          </div>
+        </div>
+        <p style="text-align:center;margin-top:16px;font-size:12px;color:var(--text3);font-family:var(--mono)" data-fr="Score simulé — données temps réel dans la plateforme" data-en="Simulated score — real-time data in platform">Score simulé — données temps réel dans la plateforme</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label" data-fr="Nous contacter" data-en="Contact us">Nous contacter</div>
+  <h2 class="section-title" data-fr="Demandez votre <em>analyse</em><br>dès aujourd'hui" data-en="Request your <em>analysis</em><br>today">Demandez votre <em>analyse</em><br>dès aujourd'hui</h2>
+  <div class="contact-layout">
+    <div class="contact-info">
+      <div class="contact-item">
+        <div class="contact-item-icon">📱</div>
+        <div>
+          <div class="contact-item-label">WhatsApp / Téléphone</div>
+          <div class="contact-item-val">+242 064 064 054</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-icon">✉️</div>
+        <div>
+          <div class="contact-item-label">Email</div>
+          <div class="contact-item-val">aquatraite635@gmail.com</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-icon">📍</div>
+        <div>
+          <div class="contact-item-label" data-fr="Localisation" data-en="Location">Localisation</div>
+          <div class="contact-item-val" data-fr="Brazzaville, République du Congo" data-en="Brazzaville, Republic of Congo">Brazzaville, République du Congo</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-item-icon">👤</div>
+        <div>
+          <div class="contact-item-label" data-fr="Expert responsable" data-en="Lead expert">Expert responsable</div>
+          <div class="contact-item-val">Richard Moukoko Kiyama</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px" data-fr="Fondateur & CEO · +10 ans expérience SNDE" data-en="Founder & CEO · +10 years SNDE experience">Fondateur & CEO · +10 ans expérience SNDE</div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form">
+      <input class="form-input" type="text" id="cName" placeholder="Votre nom / Your name"/>
+      <input class="form-input" type="tel" id="cPhone" placeholder="WhatsApp / Téléphone"/>
+      <input class="form-input" type="text" id="cType" placeholder="Type d'eau (forage, bâche, citerne...) / Water type"/>
+      <textarea class="form-textarea" id="cMsg" placeholder="Votre message / Your message..."></textarea>
+      <button class="form-submit" onclick="sendWA()" data-fr="Envoyer via WhatsApp →" data-en="Send via WhatsApp →">Envoyer via WhatsApp →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">AquaTraite</div>
+  <div class="footer-copy">© 2026 AquaTraite · Brazzaville, République du Congo</div>
+  <div class="footer-links">
+    <span class="footer-link" onclick="scrollTo('services')" data-fr="Services" data-en="Services">Services</span>
+    <span class="footer-link" onclick="scrollTo('plateforme')" data-fr="Plateforme" data-en="Platform">Plateforme</span>
+    <span class="footer-link" onclick="scrollTo('contact')">Contact</span>
+  </div>
+</footer>
+
+<!-- WHATSAPP FLOAT -->
+<a class="wa-btn" href="https://wa.me/242064064054" target="_blank" rel="noopener" title="WhatsApp AquaTraite">💬</a>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── PARAMÈTRES DATA ──
+const PARAMS_G1 = [
+  { name:'pH', symbol:'pH', val:7.1, min:0, max:14, norm:'6.5 – 8.5', unit:'', lo:6.5, hi:8.5 },
+  { name:'Turbidité', symbol:'NTU', val:2.3, min:0, max:20, norm:'< 5 NTU', unit:'NTU', lo:0, hi:5 },
+  { name:'Conductivité', symbol:'µS/cm', val:420, min:0, max:2000, norm:'< 1000 µS/cm', unit:'µS/cm', lo:0, hi:1000 },
+  { name:'Température', symbol:'°C', val:26.4, min:0, max:40, norm:'< 30 °C', unit:'°C', lo:0, hi:30 },
+  { name:'TDS', symbol:'mg/L', val:280, min:0, max:1000, norm:'< 500 mg/L', unit:'mg/L', lo:0, hi:500 },
+  { name:'Dureté', symbol:'mg/L', val:180, min:0, max:500, norm:'< 300 mg/L', unit:'mg/L', lo:0, hi:300 },
+];
+const PARAMS_G2 = [
+  { name:'Chlore résiduel', symbol:'mg/L', val:0.32, min:0, max:1, norm:'0.2 – 0.5 mg/L', unit:'mg/L', lo:0.2, hi:0.5 },
+  { name:'Nitrates', symbol:'mg/L', val:18.5, min:0, max:100, norm:'< 50 mg/L', unit:'mg/L', lo:0, hi:50 },
+  { name:'Nitrites', symbol:'mg/L', val:0.08, min:0, max:1, norm:'< 0.5 mg/L', unit:'mg/L', lo:0, hi:0.5 },
+];
+const PARAMS_G3 = [
+  { name:'Oxygène dissous', symbol:'mg/L', val:6.8, min:0, max:12, norm:'> 5 mg/L', unit:'mg/L', lo:5, hi:12 },
+  { name:'DO (%)', symbol:'%', val:82, min:0, max:100, norm:'> 60%', unit:'%', lo:60, hi:100 },
+  { name:'DBO₅', symbol:'mg/L', val:3.2, min:0, max:20, norm:'< 5 mg/L', unit:'mg/L', lo:0, hi:5 },
+  { name:'DCO', symbol:'mg/L', val:22, min:0, max:100, norm:'< 40 mg/L', unit:'mg/L', lo:0, hi:40 },
+];
+
+function getParamStatus(p) {
+  const v = p.val;
+  if (p.name === 'pH') {
+    if (v >= 6.5 && v <= 8.5) return 'ok';
+    if (v >= 6.0 && v <= 9.0) return 'warn';
+    return 'crit';
+  }
+  if (p.name === 'Chlore résiduel') {
+    if (v >= 0.2 && v <= 0.5) return 'ok';
+    if (v >= 0.1 && v <= 0.8) return 'warn';
+    return 'crit';
+  }
+  if (p.name === 'Oxygène dissous' || p.name === 'DO (%)') {
+    const threshold = p.name === 'DO (%)' ? 60 : 5;
+    if (v >= threshold) return 'ok';
+    if (v >= threshold * 0.7) return 'warn';
+    return 'crit';
+  }
+  // lower is better (turbidité, nitrates, DBO, DCO, etc.)
+  const pct = v / p.hi;
+  if (pct <= 0.7) return 'ok';
+  if (pct <= 0.9) return 'warn';
+  return 'crit';
+}
+
+function statusLabel(s, lang) {
+  const labels = {
+    ok:   { fr:'✓ CONFORME', en:'✓ COMPLIANT' },
+    warn: { fr:'⚠ VIGILANCE', en:'⚠ CAUTION' },
+    crit: { fr:'✗ NON CONFORME', en:'✗ NON-COMPLIANT' },
+  };
+  return labels[s][lang || 'fr'];
+}
+
+function buildParamCard(p) {
+  const s = getParamStatus(p);
+  const pct = Math.min(100, Math.round((p.val - p.min) / (p.max - p.min) * 100));
+  return `
+    <div class="param-card">
+      <div class="param-card-top">
+        <span class="param-name">${p.name}</span>
+        <span class="param-symbol">${p.symbol}</span>
+      </div>
+      <div class="param-value param-val-${p.name.replace(/[^a-z]/gi,'')}">${p.val}</div>
+      <div class="param-unit">${p.unit}</div>
+      <div class="param-bar-bg"><div class="param-bar bar-${s}" style="width:${pct}%"></div></div>
+      <div class="param-status status-${s} param-status-${p.name.replace(/[^a-z]/gi,'')}">${statusLabel(s, currentLang)}</div>
+      <div class="param-norm" data-fr="Norme OMS : ${p.norm}" data-en="WHO norm: ${p.norm}">Norme OMS : ${p.norm}</div>
+    </div>`;
+}
+
+function renderParams() {
+  ['paramsGrid1','paramsGrid2','paramsGrid3'].forEach((id, i) => {
+    const groups = [PARAMS_G1, PARAMS_G2, PARAMS_G3];
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = groups[i].map(buildParamCard).join('');
+  });
+}
+renderParams();
+
+// Simulate live param updates
+setInterval(() => {
+  const allParams = [...PARAMS_G1, ...PARAMS_G2, ...PARAMS_G3];
+  allParams.forEach(p => {
+    const drift = (Math.random() - 0.5) * 0.04 * (p.max - p.min);
+    p.val = Math.max(p.min, Math.min(p.max, +(p.val + drift).toFixed(2)));
+  });
+  renderParams();
+  // Re-apply lang after re-render
+  setLang(currentLang);
+}, 4000);
+
+
+let currentLang = 'fr';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent === lang.toUpperCase()));
+  document.querySelectorAll('[data-fr]').forEach(el => {
+    const val = el.getAttribute('data-' + lang);
+    if (!val) return;
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+      el.placeholder = val;
+    } else {
+      el.innerHTML = val;
+    }
+  });
+  // update html lang
+  document.documentElement.lang = lang;
+}
+
+// ── SCROLL ──
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── ACTIVE NAV ──
+const sections = ['hero','parametres','ecosysteme','probleme','services','plateforme','ishg','contact'];
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      const id = e.target.id;
+      const link = document.querySelector(`.nav-link[onclick*="${id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { threshold: 0.4 });
+sections.forEach(id => { const el = document.getElementById(id); if (el) observer.observe(el); });
+
+// ── WHATSAPP FORM ──
+function sendWA() {
+  const name = document.getElementById('cName').value.trim();
+  const phone = document.getElementById('cPhone').value.trim();
+  const type = document.getElementById('cType').value.trim();
+  const msg = document.getElementById('cMsg').value.trim();
+  if (!name) { showToast(currentLang === 'fr' ? 'Entrez votre nom' : 'Enter your name'); return; }
+  const text = `Bonjour AquaTraite 👋\n\nNom : ${name}\nTél : ${phone || 'non renseigné'}\nType d'eau : ${type || 'non précisé'}\nMessage : ${msg || '—'}`;
+  window.open(`https://wa.me/242064064054?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── ISHG SCORE ANIMATION ──
+let ishgDir = 1, ishgVal = 72;
+setInterval(() => {
+  ishgVal += ishgDir * (Math.random() * 2);
+  if (ishgVal > 85) ishgDir = -1;
+  if (ishgVal < 60) ishgDir = 1;
+  const el = document.getElementById('ishgScore');
+  if (el) {
+    el.textContent = Math.round(ishgVal);
+    el.style.color = ishgVal >= 70 ? '#00E87A' : ishgVal >= 45 ? '#F5A300' : '#FF3A5C';
+  }
+}, 1800);
+
+// ── FADE IN ON SCROLL ──
+const fadeEls = document.querySelectorAll('.problem-card, .service-card, .contact-item');
+const fadeObs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+      fadeObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+fadeEls.forEach((el, i) => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(24px)';
+  el.style.transition = `opacity .5s ${i * 0.08}s ease, transform .5s ${i * 0.08}s ease, border-color .25s ease`;
+  fadeObs.observe(el);
+});
+</script>
+</body>
+</html>
